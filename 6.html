@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fixed Size Circle Draw</title>
+
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #f1f5f9;
+            height: 100vh;
+            font-family: sans-serif;
+        }
+
+        svg {
+            background: white;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            cursor: pointer;
+        }
+
+        .ui-panel {
+            position: absolute;
+            top: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ui-panel">
+        <div>
+            <div style="font-size:10px; color:gray; font-weight:bold;">
+                COUNT
+            </div>
+            <div id="count" style="font-size:18px; font-weight:bold;">
+                0
+            </div>
+        </div>
+
+        <button
+            onclick="undo()"
+            style="
+                background:#ef4444;
+                color:white;
+                padding:5px 15px;
+                border:none;
+                border-radius:20px;
+                font-weight:bold;
+                cursor:pointer;
+            "
+        >
+            Undo
+        </button>
+    </div>
+
+    <svg id="canvas"></svg>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const countLabel = document.getElementById('count');
+        const FIXED_RADIUS = 50;
+        const FIXED_COLOR = '#3b82f6';
+        const getPos = (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX || e.touches?.[0].clientX;
+            const y = e.clientY || e.touches?.[0].clientY;
+
+            return {
+                x: x - rect.left,
+                y: y - rect.top
+            };
+        };
+        const drawCircle = (e) => {
+            if (e.type === 'touchstart') {
+                e.preventDefault();
+            }
+
+            const pos = getPos(e);
+
+            const circle = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                'circle'
+            );
+
+            circle.setAttribute('cx', pos.x);
+            circle.setAttribute('cy', pos.y);
+            circle.setAttribute('r', FIXED_RADIUS);
+            circle.setAttribute('fill', FIXED_COLOR);
+            circle.setAttribute('fill-opacity', '0.6');
+
+            canvas.appendChild(circle);
+            countLabel.innerText = canvas.children.length;
+        };
+        function undo(e) {
+            if (e) {
+                e.stopPropagation();
+            }
+
+            if (canvas.lastChild) {
+                canvas.removeChild(canvas.lastChild);
+                countLabel.innerText = canvas.children.length;
+            }
+        }
+        canvas.onmousedown = canvas.ontouchstart = drawCircle;
+    </script>
+
+</body>
+</html>
